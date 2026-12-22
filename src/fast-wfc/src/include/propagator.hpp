@@ -85,6 +85,16 @@ public:
   }
 
   /**
+   * Remove each pattern that has no compatible pattern in a direction in which
+   * the cell has a neighbor. Such a pattern occurs when the input is not
+   * periodic, at the border of the input. The function propagate cannot find it,
+   * because its number of compatible patterns is 0 from the start.
+   * This is the same correction as in Model.Clear() of
+   * https://github.com/mxgmn/WaveFunctionCollapse (March 2026).
+   */
+  void remove_patterns_without_neighbor(Wave &wave) noexcept;
+
+  /**
    * Propagate the information given with add_to_propagator.
    */
   void propagate(Wave &wave) noexcept;

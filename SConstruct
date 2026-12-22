@@ -36,6 +36,10 @@ env.Append(CPPPATH=[
     "src/fast-wfc/src/include/.."
 ])
 
+# GCC 16 changed how it makes random decimal numbers. Without this definition, a
+# seed gives a different output than with an older GCC.
+env.Append(CPPDEFINES=["_GLIBCXX_USE_OLD_GENERATE_CANONICAL"])
+
 # Platform-specific settings
 if env["platform"] == "windows":
     # Use native Windows tools (MinGW-w64 or MSVC)

@@ -41,9 +41,16 @@ WFC::WFC(bool periodic_output, int seed,
   : gen(seed), patterns_frequencies(normalize(patterns_frequencies)),
     wave(wave_height, wave_width, patterns_frequencies),
     nb_patterns(propagator.size()),
-    propagator(wave.height, wave.width, periodic_output, propagator) {}
+    propagator(wave.height, wave.width, periodic_output, propagator) {
+  // The parameter has the same name as the member.
+  this->propagator.remove_patterns_without_neighbor(wave);
+}
 
 std::optional<Array2D<unsigned>> WFC::run() noexcept {
+  // Propagate the patterns that were removed before the start: the patterns
+  // without a neighbor, the ground, and the patterns set by the user.
+  propagator.propagate(wave);
+
   while (true) {
 
     // Define the value of an undefined cell.

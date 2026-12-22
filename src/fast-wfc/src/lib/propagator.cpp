@@ -18,6 +18,31 @@ void Propagator::init_compatible() noexcept {
   }
 }
 
+void Propagator::remove_patterns_without_neighbor(Wave &wave) noexcept {
+  for (unsigned pattern = 0; pattern < patterns_size; pattern++) {
+    for (unsigned direction = 0; direction < 4; direction++) {
+      if (!propagator_state[pattern][direction].empty()) {
+        continue;
+      }
+      for (unsigned y = 0; y < wave_height; y++) {
+        for (unsigned x = 0; x < wave_width; x++) {
+          // At the border of an output that is not periodic, the cell can have
+          // no neighbor in this direction. Then the pattern can stay.
+          int x2 = (int)x + directions_x[direction];
+          int y2 = (int)y + directions_y[direction];
+          bool has_neighbor = periodic_output ||
+                              (x2 >= 0 && x2 < (int)wave_width &&
+                               y2 >= 0 && y2 < (int)wave_height);
+          if (has_neighbor && wave.get(y, x, pattern)) {
+            add_to_propagator(y, x, pattern);
+            wave.set(y, x, pattern, false);
+          }
+        }
+      }
+    }
+  }
+}
+
 void Propagator::propagate(Wave &wave) noexcept {
 
   // We propagate every element while there is element to propagate.
