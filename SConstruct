@@ -36,6 +36,10 @@ env.Append(CPPPATH=[
     "src/fast-wfc/src/include/.."
 ])
 
+# Use short source paths in the library, so that a build does not depend on the
+# folder in which it runs.
+env.Append(CCFLAGS=[f"-ffile-prefix-map={os.path.abspath(godot_cpp_path)}=godot-cpp"])
+
 # GCC 16 changed how it makes random decimal numbers. Without this definition, a
 # seed gives a different output than with an older GCC.
 env.Append(CPPDEFINES=["_GLIBCXX_USE_OLD_GENERATE_CANONICAL"])
