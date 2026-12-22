@@ -332,6 +332,20 @@ std::optional<unsigned int> get_pattern_id(const Array2D<T>& pattern) {
 
 public:
   /**
+   * Return true if the input contains the pattern that init_ground uses.
+   * If the input is not periodic, the pattern can be absent.
+   */
+  static bool has_ground_pattern(const Array2D<T> &input,
+                                 const OverlappingWFCOptions &options) noexcept {
+    std::vector<Array2D<T>> patterns = get_patterns(input, options).first;
+    Array2D<T> ground_pattern =
+        input.get_sub_array(input.height - 1, input.width / 2,
+                            options.pattern_size, options.pattern_size);
+    return std::find(patterns.begin(), patterns.end(), ground_pattern) !=
+           patterns.end();
+  }
+
+  /**
    * The constructor used by the user.
    */
   OverlappingWFC(const Array2D<T> &input, const OverlappingWFCOptions &options,

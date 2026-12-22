@@ -44,6 +44,9 @@ namespace godot {
  * 3. Call generate() to run the WFC algorithm
  * 4. Use save_result_to_image() to export results
  * 
+ * If a value is not valid, the initialize methods print an error. Then generate()
+ * returns an empty Array, and the set methods return false.
+ * 
  * Thread safety: This class is not thread-safe. Use separate instances for concurrent generation.
  */
 class FastWFCWrapper : public Node3D {
@@ -152,9 +155,10 @@ public:
      * @brief Initializes tiling WFC with tile definitions and adjacency rules
      * 
      * @param tile_data Dictionary mapping tile names to tile properties:
-     *                  - "content": 2D array representing tile data
+     *                  - "content": 2D array representing tile data. All tiles must be
+     *                    squares of the same size
      *                  - "symmetry": Symmetry type ("X", "I", "L", "T", "backslash", "P")
-     *                  - "weight": Relative frequency (optional, default 1.0)
+     *                  - "weight": Relative frequency, more than 0 (optional, default 1.0)
      * @param adjacency_rules Array of adjacency rules, each containing:
      *                       - "tile1": First tile name
      *                       - "orientation1": First tile orientation (0-7)
@@ -216,6 +220,17 @@ private:
     std::vector<std::pair<String, int>> tile_keys;
     
     // ===== HELPER METHODS =====
+    
+    /**
+     * @brief Selects the algorithm and removes the earlier WFC instance
+     */
+    void reset(WFCType type);
+    
+    /**
+     * @brief Checks the values and creates the overlapping WFC instance
+     */
+    void initialize_overlapping(const Array2D<::Color>& input, int out_width, int out_height, int pattern_size,
+                                bool periodic_input, bool periodic_output, bool ground, int symmetry, int seed);
     
     /**
      * @brief Converts Godot color array to internal Array2D format
