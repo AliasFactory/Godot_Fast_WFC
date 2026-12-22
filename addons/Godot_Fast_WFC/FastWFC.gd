@@ -1,22 +1,15 @@
 @tool
-extends EditorPlugin
+extends RefCounted
 
-# Fast WFC Plugin and Utilities
+# Fast WFC Utilities
 #
-# This plugin provides Wave Function Collapse (WFC) functionality for Godot through:
-# 1. A GDExtension wrapper around the fast-wfc C++ library
-# 2. Utility functions for preparing data and interpreting results
-# 
-# All utility functions are available as static methods on the FastWFC class.
+# Utility functions for preparing data for FastWFCWrapper and interpreting results.
+# All of them are static methods. Preload this script to use them:
+# const FastWFC = preload("res://addons/Godot_Fast_WFC/FastWFC.gd")
 #
-
-
-func _enter_tree():
-	if not ClassDB.class_exists("FastWFCWrapper"):
-		printerr("WARNING: FastWFCWrapper class not registered by GDExtension")
-
-func _exit_tree():
-	pass
+# This script must not extend EditorPlugin. An exported game does not have that
+# class, so the script would not load there. The editor plugin is in plugin.gd.
+#
 
 #region Tilemap Data Functions
 
