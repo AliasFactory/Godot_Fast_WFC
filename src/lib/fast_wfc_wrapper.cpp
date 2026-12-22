@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <random>
 #include "../fast-wfc/example/src/include/image.hpp"
 
 using namespace godot;
@@ -22,11 +23,8 @@ using namespace godot;
  * Returns a random integer seed
  */
 int get_random_seed() {
-    #ifdef __linux__
-        return std::random_device()();
-    #else
-        return std::rand();
-    #endif
+    // Not std::rand(): it gives the same numbers at each start of the program.
+    return static_cast<int>(std::random_device()());
 }
 
 /*
