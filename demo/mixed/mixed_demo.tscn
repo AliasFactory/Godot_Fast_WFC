@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/Godot_Fast_WFC/demo/mixed/mixed_demo.gd" id="1"]
+
+[node name="MixedDemo" type="Node"]
+script = ExtResource("1")
