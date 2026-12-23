@@ -36,10 +36,15 @@ struct OverlappingWFCOptions {
   }
 };
 
+template <typename T> class MixedWFC;
+
 /**
  * Class generating a new image with the overlapping WFC algorithm.
  */
 template <typename T> class OverlappingWFC {
+
+  // It uses get_patterns and generate_compatible.
+  friend class MixedWFC<T>;
 
 private:
   /**

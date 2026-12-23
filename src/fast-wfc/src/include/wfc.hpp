@@ -19,11 +19,6 @@ private:
   std::minstd_rand gen;
 
   /**
-   * The distribution of the patterns as given in input.
-   */
-  const std::vector<double> patterns_frequencies;
-
-  /**
    * The wave, indicating which patterns can be put in which cell.
    */
   Wave wave;
@@ -53,6 +48,14 @@ public:
       Propagator::PropagatorState propagator, unsigned wave_height,
       unsigned wave_width)
     noexcept;
+
+  /**
+   * Constructor for a wave with other weights in each cell. The output is not
+   * periodic. cell_weights has one weight for each cell and pattern. A weight
+   * of 0 forbids the pattern in the cell.
+   */
+  WFC(int seed, Propagator::PropagatorState propagator, unsigned wave_height,
+      unsigned wave_width, const std::vector<double> &cell_weights) noexcept;
 
   /**
    * Run the algorithm, and return a result if it succeeded.

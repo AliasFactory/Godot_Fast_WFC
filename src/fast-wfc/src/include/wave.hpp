@@ -42,6 +42,12 @@ private:
   const double min_abs_half_plogp;
 
   /**
+   * The weight of each pattern in each cell: cell_weights[index * nb_patterns +
+   * pattern]. It is empty if the weights are the same in all cells.
+   */
+  const std::vector<double> cell_weights;
+
+  /**
    * The memoisation of important values for the computation of entropy.
    */
   EntropyMemoisation memoisation;
@@ -76,6 +82,22 @@ public:
    */
   Wave(unsigned height, unsigned width,
        const std::vector<double> &patterns_frequencies) noexcept;
+
+  /**
+   * Initialize the wave with other weights in each cell. Each cell needs
+   * nb_patterns weights. All weights must be more than 0. To forbid a pattern
+   * in a cell, use set.
+   */
+  Wave(unsigned height, unsigned width, size_t nb_patterns,
+       const std::vector<double> &cell_weights) noexcept;
+
+  /**
+   * Return the weight of pattern in cell index.
+   */
+  double get_weight(unsigned index, unsigned pattern) const noexcept {
+    return cell_weights.empty() ? patterns_frequencies[pattern]
+                                : cell_weights[index * nb_patterns + pattern];
+  }
 
   /**
    * Return true if pattern can be placed in cell index.

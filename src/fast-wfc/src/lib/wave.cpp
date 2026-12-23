@@ -27,6 +27,11 @@ double get_min_abs_half(const std::vector<double> &v) noexcept {
   return min_abs_half;
 }
 
+/**
+ * The maximum value of the noise if each cell has its own weights.
+ */
+const double CELL_NOISE = 1e-4;
+
 } // namespace
 
 Wave::Wave(unsigned height, unsigned width,
@@ -55,6 +60,29 @@ Wave::Wave(unsigned height, unsigned width,
 }
 
 
+Wave::Wave(unsigned height, unsigned width, size_t nb_patterns,
+     const std::vector<double> &cell_weights) noexcept
+  : min_abs_half_plogp(CELL_NOISE), cell_weights(cell_weights),
+    is_impossible(false), nb_patterns(nb_patterns),
+    data(width * height, nb_patterns, 1), width(width), height(height),
+    size(height * width) {
+  for (unsigned index = 0; index < size; index++) {
+    double plogp_sum = 0;
+    double sum = 0;
+    for (unsigned pattern = 0; pattern < nb_patterns; pattern++) {
+      double weight = get_weight(index, pattern);
+      plogp_sum += weight * log(weight);
+      sum += weight;
+    }
+    memoisation.plogp_sum.push_back(plogp_sum);
+    memoisation.sum.push_back(sum);
+    memoisation.log_sum.push_back(log(sum));
+    memoisation.nb_patterns.push_back(static_cast<unsigned>(nb_patterns));
+    memoisation.entropy.push_back(log(sum) - plogp_sum / sum);
+  }
+}
+
+
 void Wave::set(unsigned index, unsigned pattern, bool value) noexcept {
   bool old_value = data.get(index, pattern);
   // If the value isn't changed, nothing needs to be done.
@@ -63,8 +91,14 @@ void Wave::set(unsigned index, unsigned pattern, bool value) noexcept {
   }
   // Otherwise, the memoisation should be updated.
   data.get(index, pattern) = value;
-  memoisation.plogp_sum[index] -= plogp_patterns_frequencies[pattern];
-  memoisation.sum[index] -= patterns_frequencies[pattern];
+  if (cell_weights.empty()) {
+    memoisation.plogp_sum[index] -= plogp_patterns_frequencies[pattern];
+    memoisation.sum[index] -= patterns_frequencies[pattern];
+  } else {
+    double weight = get_weight(index, pattern);
+    memoisation.plogp_sum[index] -= weight * log(weight);
+    memoisation.sum[index] -= weight;
+  }
   memoisation.log_sum[index] = log(memoisation.sum[index]);
   memoisation.nb_patterns[index]--;
   memoisation.entropy[index] =

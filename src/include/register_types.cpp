@@ -11,13 +11,14 @@
 #include <godot_cpp/godot.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include "../include/fast_wfc_wrapper.hpp"
+#include "../include/fast_wfc_mixer.hpp"
 
 using namespace godot;
 
 /**
  * Initializes the WFC wrapper module
  * 
- * Registers the FastWFCWrapper class with Godot's class database
+ * Registers the FastWFCWrapper and FastWFCMixer classes with Godot's class database
  * during scene initialization.
  * 
  * Parameter p_level: Module initialization level provided by Godot
@@ -28,6 +29,7 @@ void initialize_wfc_wrapper_module(ModuleInitializationLevel p_level) {
     }
 
     ClassDB::register_class<FastWFCWrapper>();
+    ClassDB::register_class<FastWFCMixer>();
 }
 
 /**

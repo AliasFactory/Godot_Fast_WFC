@@ -18,6 +18,19 @@ namespace {
 
     return v;
   }
+
+  /**
+   * Replace the weights of 0, because the wave needs the logarithm. The
+   * constructor removes these patterns from their cells.
+   */
+  std::vector<double> without_zeros(std::vector<double> weights) {
+    for (double& weight: weights) {
+      if (weight <= 0.0) {
+        weight = 1.0;
+      }
+    }
+    return weights;
+  }
 }
 
 
@@ -38,12 +51,31 @@ WFC::WFC(bool periodic_output, int seed,
          Propagator::PropagatorState propagator, unsigned wave_height,
          unsigned wave_width)
   noexcept
-  : gen(seed), patterns_frequencies(normalize(patterns_frequencies)),
-    wave(wave_height, wave_width, patterns_frequencies),
+  : gen(seed),
+    wave(wave_height, wave_width, normalize(patterns_frequencies)),
     nb_patterns(propagator.size()),
     propagator(wave.height, wave.width, periodic_output, propagator) {
   // The parameter has the same name as the member.
   this->propagator.remove_patterns_without_neighbor(wave);
+}
+
+WFC::WFC(int seed, Propagator::PropagatorState propagator,
+         unsigned wave_height, unsigned wave_width,
+         const std::vector<double> &cell_weights) noexcept
+  : gen(seed),
+    wave(wave_height, wave_width, propagator.size(), without_zeros(cell_weights)),
+    nb_patterns(propagator.size()),
+    propagator(wave.height, wave.width, false, propagator) {
+  this->propagator.remove_patterns_without_neighbor(wave);
+  for (unsigned i = 0; i < wave.height; i++) {
+    for (unsigned j = 0; j < wave.width; j++) {
+      for (unsigned pattern = 0; pattern < nb_patterns; pattern++) {
+        if (cell_weights[(i * wave.width + j) * nb_patterns + pattern] <= 0.0) {
+          remove_wave_pattern(i, j, pattern);
+        }
+      }
+    }
+  }
 }
 
 std::optional<Array2D<unsigned>> WFC::run() noexcept {
@@ -88,7 +120,7 @@ WFC::ObserveStatus WFC::observe() noexcept {
     // Choose an element according to the pattern distribution
     double s = 0;
     for (unsigned k = 0; k < nb_patterns; k++) {
-      s += wave.get(argmin, k) ? patterns_frequencies[k] : 0;
+      s += wave.get(argmin, k) ? wave.get_weight(argmin, k) : 0;
     }
 
     std::uniform_real_distribution<> dis(0, s);
@@ -96,7 +128,7 @@ WFC::ObserveStatus WFC::observe() noexcept {
     size_t chosen_value = nb_patterns - 1;
 
     for (unsigned k = 0; k < nb_patterns; k++) {
-      random_value -= wave.get(argmin, k) ? patterns_frequencies[k] : 0;
+      random_value -= wave.get(argmin, k) ? wave.get_weight(argmin, k) : 0;
       if (random_value <= 0) {
         chosen_value = k;
         break;
